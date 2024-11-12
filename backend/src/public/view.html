@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet"
+        href="https://scaleflex.cloudimg.io/v7/plugins/js-cloudimage-360-view/latest/js-cloudimage-360-view.min.css">
+    <script
+        src="https://scaleflex.cloudimg.io/v7/plugins/js-cloudimage-360-view/latest/js-cloudimage-360-view.min.js?func=proxy"></script>
+    <title>360 View</title>
+</head>
+
+<body>
+    <div id="main">
+
+    </div>
+</body>
+<script>
+    // Utility to generate a UUID for the cookie
+    function generateUUID() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+        });
+    }
+
+    // Utility to set a cookie with expiration (in days)
+    function setCookie(name, value, days) {
+        const date = new Date();
+        date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+        document.cookie = `${name}=${value}; expires=${date.toUTCString()}; path=/`;
+    }
+
+    // Utility to get a cookie by name
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        return parts.length === 2 ? parts.pop().split(';').shift() : null;
+    }
+
+    // Generate a fingerprint for the device
+    function generateFingerprint() {
+        const userAgent = navigator.userAgent;
+        const screenResolution = `${window.screen.width}x${window.screen.height}`;
+        const language = navigator.language || navigator.userLanguage;
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const fingerprintString = `${userAgent}|${screenResolution}|${language}|${timezone}`;
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(fingerprintString))
+            .then(hashBuffer => {
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            });
+    }
+
+    // Track the view by sending both identifiers to the backend
+    async function trackProductView(productId) {
+        // Check if a unique cookie exists; if not, create one
+        let userIdentifier = getCookie("user_identifier");
+        if (!userIdentifier) {
+            userIdentifier = generateUUID();
+            setCookie("user_identifier", userIdentifier, 7); // Set cookie to expire in 7 days
+        }
+
+        // Generate a device fingerprint as a secondary identifier
+        const deviceFingerprint = await generateFingerprint();
+
+        // Send both identifiers to the backend to log the view
+        logViewToBackend(userIdentifier, deviceFingerprint, productId);
+    }
+
+    // Send the view log to the backend
+    function logViewToBackend(userIdentifier, deviceFingerprint, productId) {
+        fetch(`/api/product/${productId}/view`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userIdentifier, deviceFingerprint })
+        })
+            .then(response => response.json())
+            .then(data => console.log('View logged:', data))
+            .catch(error => console.error('Error logging view:', error));
+    }
+
+    async function get360Product(id) {
+        const imageList = [];
+
+        return {
+            folder: `https://site.com/public/${id}/exterior/`,
+            imageListX: [
+                // image file names
+                ...imageList
+            ],
+            amountX: imageList.length,
+            responsive: 'scaleflex',
+        }
+    }
+
+    async function init() {
+        const threeSixtyView = new CloudImage360();
+
+        const container = document.getElementById('main');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get("pid");
+
+        const config = await get360Product(id);
+        threeSixtyView.init(container, config);
+
+        trackProductView(id);
+    }
+
+</script>
+
+</html>

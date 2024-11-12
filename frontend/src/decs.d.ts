@@ -1,0 +1,1 @@
+declare module "js-cloudimage-360-view"
