@@ -29,7 +29,8 @@ export const index = async (req: Request, res: Response): Promise<Response> => {
 export const store = async (req: Request, res: Response): Promise<Response> => {
   const { email, password, name, role } = req.body;
 
-  if (req.url === "/signup" && (await CheckSettingsService("userCreation")) === "disabled") {
+  const isDisabled = await CheckSettingsService("userCreation", "enabled") === "disabled";
+  if (req.url === "/signup" && isDisabled) {
     throw new AppError("ERR_USER_CREATION_DISABLED", 403);
   } else if (req.url !== "/signup" && req.user.role !== "ADMIN") {
     throw new AppError("ERR_NO_PERMISSION", 403);

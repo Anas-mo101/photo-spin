@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useHistory } from "react-router-dom";
-import { addUser } from "../services/userServices";
+import { regUser } from "../services/userServices";
 import toastError from "../errors/toastError";
 import { useAuthContext } from "../context/AuthContext";
 import { DashboardAdmin } from "../interface";
@@ -18,7 +18,6 @@ const Register = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Register the user with Firebase authentication
     try {
       if (password.length < 6) {
         setPassword("");
@@ -27,7 +26,7 @@ const Register = () => {
       setIsLoading(true);
       const trimmedEmail = email.trim();
 
-      const registeredUser = await addUser(
+      const registeredUser = await regUser(
         trimmedEmail,
         name,
         password,

@@ -40,7 +40,7 @@ const Admins: React.FC = () => {
         const fetchVideoData = async () => {
             setIsLoading(true)
             const response = await getUsers(search, page);
-            setAdmins(prevState => ([...prevState, ...response.admins]))
+            setAdmins(prevState => ([...prevState, ...response.items]))
             setHasMore(response.hasMore)
             setIsLoading(false)
         }

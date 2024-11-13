@@ -1,8 +1,31 @@
 import toastError from "../errors/toastError";
-import { PaginatedDashboardAdmin } from "../interface";
+import { Paginated, DashboardAdmin } from "../interface";
 import api from "./apiServices";
 
 const userUrl = "http://localhost:8080/api/admin";
+const regUrl = "http://localhost:8080/api/auth/signup";
+
+export const regUser = async (
+  email: string,
+  name: string,
+  password: string,
+  role: string,
+) => {
+
+  const payload = {
+    email: email,
+    name: name,
+    password: password,
+    role: role
+  };
+
+  try {
+    const res = await api.post(regUrl, payload);
+    return res.data;
+  } catch (error) {
+    toastError(error);
+  }
+};
 
 export const addUser = async (
   email: string,
@@ -62,7 +85,7 @@ export const updateUser = async (
 };
 
 
-export const getUsers = async (searchParam: string = "", pageNumber: number = 1): Promise<PaginatedDashboardAdmin> => {
+export const getUsers = async (searchParam: string = "", pageNumber: number = 1): Promise<Paginated<DashboardAdmin>> => {
   try {
     const res = await api.get(`${userUrl}`, {
         params: {
@@ -70,13 +93,18 @@ export const getUsers = async (searchParam: string = "", pageNumber: number = 1)
         }
       }
     );
-    return res.data;
+
+    return {
+      count: res.data.count,
+      hasMore: res.data.hasMore,
+      items: res.data.admins
+    };
   } catch (error) {
     toastError(error);
     return {
       hasMore: false,
       count: 0,
-      admins: []
+      items: []
     };
   }
 };

@@ -1,29 +1,28 @@
 import React from "react";
-import { ArrowLeftStartOnRectangleIcon } from "@heroicons/react/20/solid";
 
 import {
   Tab,
   TabList,
   TabGroup,
-  TabPanel,
   TabPanels,
 } from "@tremor/react";
 import Spinner from "../components/Spinner";
 import Admins from "../components/Admins";
-import useAuth from "../hooks/useAuth";
-import { useAuthContext } from "../context/AuthContext";
-import ThreeSixtyView from "../components/ThreeSixtyView";
+import Products from "../components/Products";
+import Categories from "../components/Categories";
 
 const Home: React.FC = () => {
   return (
     <TabGroup className="mt-6">
       <TabList>
         <Tab> Admins </Tab>
-        <Tab> 360 </Tab>
+        <Tab> Categories </Tab>
+        <Tab> Products </Tab>
       </TabList>
       <TabPanels>
         <Admins/>
-        <ThreeSixtyView/>
+        <Categories/>
+        <Products/>
       </TabPanels>
     </TabGroup>
   );

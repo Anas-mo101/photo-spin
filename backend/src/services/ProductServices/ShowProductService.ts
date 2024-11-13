@@ -7,6 +7,7 @@ const ShowProductService = async (id: number): Promise<Product> => {
     const product = await prisma.product.findUnique({
         where: { id },
         include: {
+            category: true,
             exteriorImages: {
                 orderBy: {
                     order: "asc"

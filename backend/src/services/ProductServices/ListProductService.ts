@@ -37,6 +37,9 @@ const ListProductService = async (filter: FilterCategory): Promise<Response> => 
 
     const products = await prisma.product.findMany({
         where: whereCondition,
+        include: {
+            category: true
+        }
     }).catch((e) => {
         throw new AppError("ERR_LIST_PRODUCT");
     });
