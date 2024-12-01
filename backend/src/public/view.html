@@ -6,17 +6,170 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet"
         href="https://scaleflex.cloudimg.io/v7/plugins/js-cloudimage-360-view/latest/js-cloudimage-360-view.min.css">
-    <script
-        src="https://scaleflex.cloudimg.io/v7/plugins/js-cloudimage-360-view/latest/js-cloudimage-360-view.min.js?func=proxy"></script>
-    <title>360 View</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core/index.min.css" />
+    <title>Tanyaje Spin</title>
 </head>
 
-<body>
-    <div id="main">
+<style>
+    canvas {
+        height: 500px !important;
+    }
 
+    body div {
+        position: relative;
+    }
+
+    #exterior {
+        z-index: 1;
+        height: 500px;
+        width: 100%;
+    }
+
+    #interior {
+        z-index: 0;
+        height: 500px;
+        width: 100%;
+    }
+
+    #toggleContainer {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        padding: 10px 0px;
+        width: 100%;
+    }
+
+    #toggleContainer img {
+        width: 30px;
+        height: 30px;
+    }
+
+    #mainInterior {
+        display: none;
+    }
+
+    #prevInterior, #nextInterior {
+        border: none;
+        font-family: sans-serif;
+        color: white;
+        width: 30px;
+        height: 30px;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+        background-color: #F3B92Aff;
+        font-weight: bold;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    #prevInterior:hover, #nextInterior:hover {
+        background-color: rgb(199, 153, 35);
+    }
+
+    #prevInterior {
+        display: none;
+        position: absolute;
+        z-index: 9999;
+        top: 50%;
+        left: 1%;
+    }
+
+    #nextInterior {
+        display: none;
+        position: absolute;
+        z-index: 9999;
+        top: 50%;
+        right: 1%;
+    }
+
+    #exteriorToggle,
+    #interiorToggle {
+        border: none;
+        padding: 5px 10px;
+        font-family: sans-serif;
+        color: white;
+        font-weight: bold;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    #exteriorToggle:hover,
+    #interiorToggle:hover {
+        box-shadow: 2px 2px 16px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    #exteriorToggle:hover {
+        background: #7c2566;
+    }
+
+    #interiorToggle:hover {
+        background: #bc712c;
+    }
+
+    #exteriorToggle {
+        border-radius: 15px 0px 0px 15px;
+        background: #A73289ff;
+    }
+
+    #interiorToggle {
+        border-radius: 0px 15px 15px 0px;
+        background: #EB9038ff;
+    }
+</style>
+
+<body>
+    <div style="height: auto; width: 100%;">
+        <div id="toggleContainer">
+            <button id="exteriorToggle"> Exterior </button>
+            <img src="./logo.png" alt="Tanyaje Logo">
+            <button id="interiorToggle"> Interior </button>
+        </div>
+        <img id="layover" src="logo.png" alt="cover" style="width: 100%; height: 100%; display: none;">
+        <div id="exterior" class="cloudimage-360" data-speed="10"> </div>
+        <div id="mainInterior">
+            <div id="interior"></div>
+            <button id="prevInterior">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+            </button>
+            <button id="nextInterior">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+            </button>
+        </div>
     </div>
 </body>
-<script>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three/build/three.module.js",
+            "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core/index.module.js"
+        }
+    }
+</script>
+
+<script type="module">
+    import { Viewer } from '@photo-sphere-viewer/core';
+    const interiorImageList = [];
+    let currentInteriorImage = null;
+
+    const next = document.getElementById("nextInterior");
+    const prev = document.getElementById("prevInterior");
+    const exteriorToggle = document.getElementById("exteriorToggle");
+    const interiorToggle = document.getElementById("interiorToggle");
+    const interiorMainContainer = document.getElementById('mainInterior');
+    const interiorContainer = document.getElementById('interior');
+    const exteriorContainer = document.getElementById('exterior');
+
     // Utility to generate a UUID for the cookie
     function generateUUID() {
         return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -83,33 +236,161 @@
     }
 
     async function get360Product(id) {
-        const imageList = [];
+        const baseURL = "http://localhost:8080";
+        const productURL = `${baseURL}/api/product/${id}`;
 
-        return {
-            folder: `https://site.com/public/${id}/exterior/`,
-            imageListX: [
-                // image file names
-                ...imageList
-            ],
-            amountX: imageList.length,
-            responsive: 'scaleflex',
+        try {
+            const response = await fetch(productURL);
+            const data = await response.json();
+            const imageList = data.exteriorImages.map((i) => i.name);
+            const interiorImagesList = data.interiorImages.map((i) => i.publicUrl);
+            const folder = `${baseURL}/public/${id}/exterior/`;
+
+            return {
+                exterior: {
+                    folder: folder,
+                    imageListX: JSON.stringify(imageList),
+                    amountX: imageList.length,
+                    responsive: 'scaleflex',
+                    speed: 10,
+                },
+                interior: {
+                    imageList: interiorImagesList
+                }
+            }
+        } catch (error) {
+            console.log(error)
         }
     }
 
-    async function init() {
-        const threeSixtyView = new CloudImage360();
-
-        const container = document.getElementById('main');
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const id = urlParams.get("pid");
-
-        const config = await get360Product(id);
-        threeSixtyView.init(container, config);
-
-        trackProductView(id);
+    function loadScript(src) {
+        var el = document.createElement('script');
+        el.src = src;
+        document.body.appendChild(el);
     }
 
+    function loadInteriorViewer(image) {
+        while (interiorContainer.lastElementChild) {
+            interiorContainer.removeChild(interiorContainer.lastElementChild);
+        }
+
+        const viewer = new Viewer({
+            container: interiorContainer,
+            panorama: image,
+        });
+        viewer.navbar.destroy()
+    }
+
+    function loadExteriorViewer(exterior) {
+        exteriorContainer.dataset.imageListX = exterior.imageListX
+        exteriorContainer.dataset.amountX = exterior.amountX
+        exteriorContainer.dataset.folder = exterior.folder
+
+        loadScript("https://scaleflex.cloudimg.io/v7/plugins/js-cloudimage-360-view/latest/js-cloudimage-360-view.min.js?func=proxy")
+    }
+
+    function hide(element) {
+        element.style.display = "none";
+    }
+
+    function show(element, display = "block") {
+        element.style.display = display;
+    }
+
+    function goNextInterior() {
+        const index = interiorImageList.findIndex((i) => currentInteriorImage === i);
+
+        if (index === -1) {
+            return;
+        }
+
+        const nextIndex = index + 1;
+        if (nextIndex < interiorImageList.length) {
+            currentInteriorImage = interiorImageList[nextIndex];
+            loadInteriorViewer(currentInteriorImage);
+
+            if (nextIndex + 1 < interiorImageList.length) {
+                show(next, "flex")
+            } else {
+                hide(next)
+            }
+
+            show(prev, "flex")
+        }
+    }
+
+    function goPrevInterior() {
+        const index = interiorImageList.findIndex((i) => currentInteriorImage === i);
+
+        if (index === -1) {
+            return;
+        }
+
+        const prevIndex = index - 1;
+        if (prevIndex >= 0) {
+            currentInteriorImage = interiorImageList[prevIndex];
+            loadInteriorViewer(currentInteriorImage);
+
+            if (prevIndex - 1 >= 0) {
+                show(prev, "flex")
+            } else {
+                hide(prev)
+            }
+
+            show(next, "flex")
+        }
+    }
+
+    function initListeners() {
+        next.addEventListener("click", (e) => goNextInterior());
+        prev.addEventListener("click", (e) => goPrevInterior());
+
+        exteriorToggle.addEventListener("click", (e) => {
+            hide(interiorMainContainer);
+            show(exteriorContainer);
+        });
+        interiorToggle.addEventListener("click", (e) => {
+            hide(exteriorContainer);
+            show(interiorMainContainer);
+        });
+    }
+
+    async function init() {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get("pid");
+            const config = await get360Product(id);
+
+            if (config.interior.imageList[0]) {
+                interiorImageList.push(...config.interior.imageList);
+                currentInteriorImage = config.interior.imageList[0];
+                loadInteriorViewer(currentInteriorImage);
+                show(next, "flex");
+                hide(prev);
+            } else {
+                hide(prev);
+                hide(next);
+                hide(interiorToggle);
+            }
+
+            if (JSON.parse(config.exterior.imageListX)[0]) {
+                loadExteriorViewer(config.exterior);
+            } else {
+                hide(exteriorToggle);
+            }
+
+            if (!JSON.parse(config.exterior.imageListX)[0] && !config.interior.imageList[0]) {
+                show( document.getElementById("layover") )
+            }
+
+            initListeners();
+            trackProductView(id);
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    init()
 </script>
 
 </html>

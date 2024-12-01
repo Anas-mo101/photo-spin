@@ -3,7 +3,6 @@ import { InformationCircleIcon, PlusIcon, TrashIcon, EyeIcon } from "@heroicons/
 import {
     Card,
     Title,
-    TabGroup,
     TabPanel,
     Icon,
     Table,
@@ -19,25 +18,39 @@ import Spinner from "./Spinner";
 import { useEffect, useState } from "react";
 import { getCategories, deleteCategory } from "../services/categoryServices";
 import { useHistory } from "react-router-dom";
-import { Category } from "../interface";
+import { ICategory } from "../interface";
 import ConfirmationDialog from "./ConfirmationDialog";
+import { usePrevious } from "../utils/usePrevious";
+
+interface ISearchQuery {
+    page: number
+    search: string
+}
 
 const Categories: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const history = useHistory();
-    const [categories, setCategories] = useState<Category[]>([]);
+    const [categories, setCategories] = useState<ICategory[]>([]);
 
     const [hasMore, setHasMore] = useState(false);
     const [search, setSearch] = useState<string>("");
     const [page, setPage] = useState(1);
 
+    const prev = usePrevious<ISearchQuery>({page, search});
+
     useEffect(() => {
         const fetchVideoData = async () => {
-            setIsLoading(true)
+            setIsLoading(true);
             const response = await getCategories(search, page);
-            setCategories(prevState => ([...prevState, ...response.items]))
-            setHasMore(response.hasMore)
-            setIsLoading(false)
+
+            if (prev?.page !== page) {
+                setCategories(prevState => ([...prevState, ...response.items]));
+            } else {
+                setCategories( response.items );
+            }
+
+            setHasMore(response.hasMore);
+            setIsLoading(false);
         }
 
         fetchVideoData();
@@ -57,7 +70,7 @@ const Categories: React.FC = () => {
         setIsLoading(false);
     }
 
-    const setCategoryList = (categories: Array<Category>) => {
+    const setCategoryList = (categories: Array<ICategory>) => {
         if (!categories || categories.length <= 0) {
             return <></>
         }
@@ -65,7 +78,7 @@ const Categories: React.FC = () => {
         return categories.map((item) => (
             <TableRow key={item.name}>
                 <TableCell>{item.name}</TableCell>
-                <TableCell className="text-right">{item.desc}</TableCell>
+                <TableCell className="text-right">{ item.desc.length > 20 ? item.desc.substring(0, 20) + " ..." : item.desc }</TableCell>
                 <TableCell className="text-center">
                     <ConfirmationDialog
                         title={"Confrim Category Deletion ?"}

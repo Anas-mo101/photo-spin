@@ -8,16 +8,12 @@ import {
   Icon,
   Divider
 } from "@tremor/react";
-import { useHistory, useLocation } from "react-router-dom";
+import { useHistory } from "react-router-dom";
 import { addUser, getUser, updateUser } from "../services/userServices";
 import { toast } from "react-toastify";
 import toastError from "../errors/toastError";
 import { DashboardAdmin } from "../interface";
-
-function useQuery() {
-  const { search } = useLocation();
-  return React.useMemo(() => new URLSearchParams(search), [search]);
-}
+import { useQuery } from "../utils/useQuery";
 
 const Admin: React.FC = () => {
   const query = useQuery();
@@ -38,8 +34,8 @@ const Admin: React.FC = () => {
 
     const init = async () => {
       if(id) {
-        const admin = await getUser( parseInt(id) );
-        setAdminToEdit( admin as DashboardAdmin )
+        const admin = await getUser( +id );
+        setAdminToEdit( admin )
       } else if (add) {
         setIsAdd(true);
       } 
@@ -53,13 +49,15 @@ const Admin: React.FC = () => {
 
     if (password.length < 6) {
       setPassword("");
-      throw "Password should be at least 6 characters long";
+      toastError("Password should be at least 6 characters long");
+      return;
     }
 
     if (password !== repassword) {
       setPassword("");
       setRePassword("");
-      throw "Passwords are not matching";
+      toastError("Passwords are not matching");
+      return;
     }
 
     data.password = password
@@ -75,7 +73,8 @@ const Admin: React.FC = () => {
 
   const editAdmin = async () => { 
     if(!adminToEdit){
-      throw "Id not defined";
+      toastError("Id not defined");
+      return;
     }
 
     let toUpdate: any = { email, name }

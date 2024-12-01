@@ -26,6 +26,12 @@ import { useHistory } from "react-router-dom";
 import { useAuthContext } from "../context/AuthContext";
 import { DashboardAdmin } from "../interface";
 import ConfirmationDialog from "./ConfirmationDialog";
+import { usePrevious } from "../utils/usePrevious";
+
+interface ISearchQuery {
+    page: number
+    search: string
+}
 
 const Admins: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
@@ -36,11 +42,19 @@ const Admins: React.FC = () => {
     const [search, setSearch] = useState<string>("");
     const [page, setPage] = useState(1);
 
+    const prev = usePrevious<ISearchQuery>({page, search});
+
     useEffect(() => {
         const fetchVideoData = async () => {
             setIsLoading(true)
             const response = await getUsers(search, page);
-            setAdmins(prevState => ([...prevState, ...response.items]))
+
+            if (prev?.page !== page) {
+                setAdmins(prevState => ([...prevState, ...response.items]));
+            } else {
+                setAdmins( response.items );
+            }
+
             setHasMore(response.hasMore)
             setIsLoading(false)
         }

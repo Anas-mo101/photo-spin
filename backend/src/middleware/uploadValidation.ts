@@ -1,8 +1,6 @@
-import { verify } from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
 
 import AppError from "../errors/AppError";
-import authConfig from "../config/auth";
 
 const uploadValidation = (req: Request, res: Response, next: NextFunction): void => {
     const { id } = req.params;
@@ -12,8 +10,8 @@ const uploadValidation = (req: Request, res: Response, next: NextFunction): void
         throw new AppError("ERR_MISSING_PROPERTIES");
     }
 
-    if (!(type instanceof String) || typeof type !== "string") {
-        throw new AppError("ERR_MISSING_PROPERTIES");
+    if (typeof type !== "string") {
+        throw new AppError("ERR_MISSING_PROPERTIES_1");
     }
 
     if (["exterior", "interior"].includes(type) == false) {

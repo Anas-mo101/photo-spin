@@ -10,6 +10,7 @@ import UpdateProductService from "../services/ProductServices/UpdateProductServi
 import RemoveProductImageService from "../services/ProductServices/RemoveProductImageService";
 import UpdateProductImageService from "../services/ProductServices/UpdateProductImageService";
 import LogProductViewService from "../services/ProductServices/LogProductViewService";
+import SwapProductImageService from "../services/ProductServices/SwapProductImageService";
 
 type IndexQuery = {
     name: string;
@@ -47,9 +48,9 @@ export const view = async (req: Request, res: Response): Promise<Response> => {
         throw new AppError("ERR_MISSING_PROPERTIES");
     }
 
-    await LogProductViewService( +id, userIdentifier, deviceFingerprint );
+    await LogProductViewService(+id, userIdentifier, deviceFingerprint);
 
-    return res.status(200);
+    return res.status(200).json({});
 };
 
 export const upload = async (req: Request, res: Response) => {
@@ -58,14 +59,24 @@ export const upload = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { type, order } = req.query;
 
-    await AssignProductImageService({
+    // issue with response
+    const productImage = await AssignProductImageService({
         id: +id,
         order: +order!,
         type: `${type}`,
         image
     });
 
-    return res.status(200);
+    return res.status(200).json(productImage);
+};
+
+export const swap = async (req: Request, res: Response) => {
+    const { to } = req.body;
+    const { id, imageId } = req.params;
+
+    await SwapProductImageService(+id, +imageId, +to)
+
+    return res.status(200).json({});
 };
 
 export const show = async (req: Request, res: Response): Promise<Response> => {
@@ -110,7 +121,7 @@ export const remove = async (
 
     await DeleteProductService(+id);
 
-    return res.status(200);
+    return res.status(200).json({});
 };
 
 export const removeImage = async (
@@ -125,7 +136,7 @@ export const removeImage = async (
 
     await RemoveProductImageService(+imageId, +id)
 
-    return res.status(200);
+    return res.status(200).json({});
 };
 
 export const updateImage = async (

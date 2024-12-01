@@ -12,19 +12,17 @@ interface CustomRouteProps extends RouteProps {
 const Route: FC<CustomRouteProps> = ({ component: Component, isPrivate = false, ...rest }) => {
   const { isAuth, loading } = useAuthContext();
 
-  if (!isAuth && isPrivate) {
+  if (!isAuth && isPrivate && !loading) {
     return (
       <>
-        {loading && <Spinner />}
         <Redirect to={{ pathname: "/login", state: { from: rest.location } }} />
       </>
     );
   }
 
-  if (isAuth && !isPrivate) {
+  if (isAuth && !isPrivate && !loading) {
     return (
       <>
-        {loading && <Spinner />}
         <Redirect to={{ pathname: "/", state: { from: rest.location } }} />
       </>
     );

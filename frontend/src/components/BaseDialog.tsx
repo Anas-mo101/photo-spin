@@ -2,6 +2,7 @@
 
 import React from "react"
 import * as DialogPrimitives from "@radix-ui/react-dialog"
+import { cx } from "../utils"
 
 
 const Dialog = (
@@ -22,10 +23,6 @@ DialogClose.displayName = "DialogClose"
 const DialogPortal = DialogPrimitives.Portal
 
 DialogPortal.displayName = "DialogPortal"
-
-const cx = (...classes: (string | undefined)[]) => {
-    return [ ...classes ].join(" ");
-}
 
 const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitives.Overlay>,

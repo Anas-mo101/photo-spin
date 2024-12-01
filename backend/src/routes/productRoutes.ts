@@ -30,10 +30,17 @@ productRoutes.post(
     ProductController.upload
 );
 
+
 productRoutes.delete(
     "/product/:id/image/:imageId",
     isAuth,
     ProductController.removeImage
+);
+
+productRoutes.post(
+    "/product/:id/image/:imageId/swap",
+    isAuth,
+    ProductController.swap
 );
 
 productRoutes.put(

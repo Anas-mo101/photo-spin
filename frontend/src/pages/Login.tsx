@@ -63,10 +63,7 @@ const Login = () => {
           </div>
         </form>
         <p className="mt-8 text-xs font-light text-center text-gray-700">
-          {" "} Don't have an account? {" "}
-          <a  href="./register" className="font-medium text-blue-600 hover:underline" >
-            Register
-          </a>
+          {" "} Tanyaje Spin {" "}
         </p>
       </div>
       

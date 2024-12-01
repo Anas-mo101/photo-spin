@@ -27,7 +27,7 @@ const AssignProductImageService = async (data: ProductImageAssignaion): Promise<
     const serverURL = process.env.BACKEND_URL + serverPORT;
     const publicURL = serverURL + `/public/${id}/${type}/` + image.filename;
 
-    const size = sizeOf(image.buffer);
+    const size = sizeOf( image.path );
 
     const newImageData: Prisma.ImageCreateInput = {
         name: image.filename,

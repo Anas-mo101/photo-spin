@@ -13,11 +13,7 @@ const ShowProductService = async (id: number): Promise<Product> => {
                     order: "asc"
                 }
             },
-            interiorImages: {
-                orderBy: {
-                    order: "asc"
-                }
-            },
+            interiorImages: true,
         }
     });
 

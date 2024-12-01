@@ -18,11 +18,15 @@ const ListCategoryService = async (filter: FilterCategory): Promise<Response> =>
     let whereCondition: any = {};
 
     if (filter.name) {
-        whereCondition.name = filter.name;
+        whereCondition.name = {
+            contains: filter.name
+        };
     }
 
     if (filter.desc) {
-        whereCondition.desc = filter.desc;
+        whereCondition.desc = {
+            contains: filter.desc
+        };
     }
 
     const take = 20;

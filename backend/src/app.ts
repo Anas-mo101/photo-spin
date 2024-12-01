@@ -38,6 +38,10 @@ app.use(async (err: Error, req: Request, res: Response, _: NextFunction) => {
     return res.status(err.statusCode).json({ error: err.message });
   }
 
+  if (err.message.includes("File too large")) {
+    return res.status(400).json({ error: "ERR_FILE_TOO_LARGE" });
+  }
+
   logger.error(err);
   return res.status(500).json({ error: "Internal server error" });
 });

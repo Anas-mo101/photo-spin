@@ -2,8 +2,8 @@ import toastError from "../errors/toastError";
 import { Paginated, DashboardAdmin } from "../interface";
 import api from "./apiServices";
 
-const userUrl = "http://localhost:8080/api/admin";
-const regUrl = "http://localhost:8080/api/auth/signup";
+const userUrl = "/api/admin";
+const regUrl = "/api/auth/signup";
 
 export const regUser = async (
   email: string,
@@ -109,7 +109,7 @@ export const getUsers = async (searchParam: string = "", pageNumber: number = 1)
   }
 };
 
-export const getUser = async (uid: number) => {
+export const getUser = async (uid: number): Promise<DashboardAdmin | null> => {
   try {
     const res = await api.get(`${userUrl}/${uid}`);
     return res.data;

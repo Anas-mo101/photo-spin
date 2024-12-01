@@ -19,7 +19,9 @@ const ListProductService = async (filter: FilterCategory): Promise<Response> => 
     let whereCondition: any = {};
 
     if (filter.name) {
-        whereCondition.name = filter.name;
+        whereCondition.name = {
+            contains: filter.name
+        };
     }
 
     if (filter.desc) {
@@ -29,7 +31,7 @@ const ListProductService = async (filter: FilterCategory): Promise<Response> => 
     }
 
     if (filter.categoryId) {
-        whereCondition.categoryId = filter.categoryId;
+        whereCondition.categoryId = +filter.categoryId;
     }
 
     const take = 20;
@@ -38,7 +40,9 @@ const ListProductService = async (filter: FilterCategory): Promise<Response> => 
     const products = await prisma.product.findMany({
         where: whereCondition,
         include: {
-            category: true
+            category: true,
+            exteriorImages: true,
+            interiorImages: true
         }
     }).catch((e) => {
         throw new AppError("ERR_LIST_PRODUCT");

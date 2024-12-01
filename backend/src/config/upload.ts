@@ -24,8 +24,9 @@ export default {
     filename(req, file, cb) {
       const { id } = req.params;
       const { type } = req.query;
+      const ext = path.extname(file.originalname);
 
-      const fileName = `image-${id}-${type}-${Date.now()}`;
+      const fileName = `image-${id}-${type}-${Date.now()}${ext}`;
 
       return cb(null, fileName);
     },
@@ -39,6 +40,6 @@ export default {
     callback(null, true)
   },
   limits: {
-    fileSize: 1024 * 1024
+    fileSize: 10 * (1024 * 1024)
   }
 };

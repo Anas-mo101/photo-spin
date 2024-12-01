@@ -1,10 +1,10 @@
 import toastError from "../errors/toastError";
-import { Paginated, Category } from "../interface";
+import { Paginated, ICategory } from "../interface";
 import api from "./apiServices";
 
-const categoryUrl = "http://localhost:8080/api/category";
+const categoryUrl = "/api/category";
 
-export const getCategories = async (searchParam: string = "", pageNumber: number = 1): Promise<Paginated<Category>> => {
+export const getCategories = async (searchParam: string = "", pageNumber: number = 1): Promise<Paginated<ICategory>> => {
   try {
     const res = await api.get(categoryUrl, {
       params: {
@@ -26,6 +26,45 @@ export const getCategories = async (searchParam: string = "", pageNumber: number
       count: 0,
       items: []
     };
+  }
+};
+
+export const addCategory = async (name: string, desc: string) => {
+  const payload = {
+    name: name,
+    desc: desc
+  };
+
+  try {
+    const res = await api.post(categoryUrl, payload);
+    return res.data;
+  } catch (error) {
+    toastError(error);
+  }
+}
+
+export const updateCategory = async (
+  id: number,
+  data: {
+    name?: string,
+    desc?: string
+  }
+) => {
+  try {
+    const res = await api.put(`${categoryUrl}/${id}`, data);
+    return res.data;
+  } catch (error) {
+    toastError(error);
+  }
+};
+
+export const getCategory = async (uid: number): Promise<ICategory | null> => {
+  try {
+    const res = await api.get(`${categoryUrl}/${uid}`);
+    return res.data;
+  } catch (error) {
+    toastError(error);
+    return null;
   }
 };
 

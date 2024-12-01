@@ -5,7 +5,7 @@ import isAuth from "../middleware/isAuth";
 
 const authRoutes = Router();
 
-authRoutes.post("/signup", UserController.store);
+// authRoutes.post("/signup", UserController.store);
 
 authRoutes.post("/login", SessionController.store);
 

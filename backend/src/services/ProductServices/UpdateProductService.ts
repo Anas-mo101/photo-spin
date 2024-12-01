@@ -21,7 +21,9 @@ const UpdateProductService = async (id: number, data: UpdateProduct): Promise<Ca
 
     if(data.categoryId){
         toUpdate.category = {
-            connect: data.categoryId
+            connect: {
+                id: +data.categoryId
+            }
         }
     }
 
@@ -29,6 +31,7 @@ const UpdateProductService = async (id: number, data: UpdateProduct): Promise<Ca
         where: { id },
         data: toUpdate
     }).catch((e) => {
+        console.log(e);
         throw new AppError("ERR_UPDATE_PRODUCT");
     });
 

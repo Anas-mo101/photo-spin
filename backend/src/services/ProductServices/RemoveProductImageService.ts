@@ -2,6 +2,7 @@ import { unlinkSync, statSync } from "fs";
 import prisma from "../../database";
 import AppError from "../../errors/AppError";
 import { logger } from "../../utils/logger";
+import ReorderProductImages from "./ReorderProductImagesService";
 
 const RemoveProductImageService = async (imageId: number, productId: number) => {
     const image = await prisma.image.delete({
@@ -27,6 +28,10 @@ const RemoveProductImageService = async (imageId: number, productId: number) => 
         }
 
         unlinkSync(imagePath);
+
+        if (type === "exterior") {
+            await ReorderProductImages( +productId );
+        }
     } catch (e) {
         throw new AppError("ERR_FS_UNLINK");
     }
