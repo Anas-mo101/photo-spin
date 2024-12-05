@@ -42,7 +42,11 @@ const AssignProductImageService = async (data: ProductImageAssignaion): Promise<
         newImageData.productExterior = {
             connect: { id: id }
         }
-    } else {
+    } else if (type === "closeup") {
+        newImageData.productCloseup = {
+            connect: { id: id }
+        }
+    }else {
         newImageData.productInterior = {
             connect: { id: id }
         }

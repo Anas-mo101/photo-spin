@@ -16,7 +16,7 @@ const ThreeSixtyView: React.FC<ThreeSixtyViewProps> = ({ pid, images }) => {
         const imageList = images.map((i) => i.publicUrl);
 
         const config = {
-            folder: `${ process.env.BACKEND_URL ?? 'http://localhost:8080'}/public/${pid}/exterior/`,
+            folder: `${ process.env.REACT_APP_BACKEND_URL ?? 'http://localhost:8080'}/public/${pid}/exterior/`,
             imageListX: JSON.stringify(imageList),
             amountX: imageList.length,
             responsive: 'scaleflex',
@@ -33,7 +33,7 @@ const ThreeSixtyView: React.FC<ThreeSixtyViewProps> = ({ pid, images }) => {
                 containerRef.current.removeChild(containerRef.current.lastElementChild);
             }
         };
-    }, [images]);
+    }, [images, pid]);
 
     return (
         <div className="flex justify-center">

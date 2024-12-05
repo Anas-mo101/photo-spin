@@ -26,19 +26,26 @@ interface MediaManagerProps {
     product: IProduct | null;
 }
 
+type UploadType = "exterior" | "interior" | "closeup";
 
 const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
     const [exteriorImages, setExteriorImages] = useState<IImage[]>([]);
     const [interiorImages, setInteriorImages] = useState<IImage[]>([]);
+    const [closeUpImages, setCloseUpImages] = useState<IImage[]>([]);
     const [veiwToggle, setVeiwToggle] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     useEffect(() => {
         setExteriorImages(product?.exteriorImages ?? [])
         setInteriorImages(product?.interiorImages ?? [])
+        setCloseUpImages(product?.closeUpImages ?? [])
     }, [product])
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const { 
+        getRootProps,
+        getInputProps,
+        isDragActive
+    } = useDropzone({
         onDrop: (acceptedFiles) => onDropUpload(acceptedFiles, true, "exterior"),
     });
 
@@ -50,7 +57,15 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
         onDrop: (acceptedFiles) => onDropUpload(acceptedFiles, true, "interior"),
     });
 
-    const onDropUpload = async (acceptedFiles: File[], retry: boolean = false, type: "exterior" | "interior") => {
+    const {
+        getRootProps: getRootPropsCloseup,
+        getInputProps: getInputPropsCloseup,
+        isDragActive: isDragActiveCloseup
+    } = useDropzone({
+        onDrop: (acceptedFiles) => onDropUpload(acceptedFiles, true, "closeup"),
+    });
+
+    const onDropUpload = async (acceptedFiles: File[], retry: boolean = false, type: UploadType) => {
         if (!product || acceptedFiles.length < 1) {
             return;
         }
@@ -63,7 +78,13 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
             const file = acceptedFiles[index];
 
             try {
-                const continueCount = type === "exterior" ? exteriorImages.length : interiorImages.length;
+                const continueCount = (() => {
+                    switch (type) {
+                      case "exterior": return exteriorImages.length;
+                      case "interior": return interiorImages.length;
+                      case "closeup": return closeUpImages.length;
+                    }
+                })()
 
                 const image = await uploadProductImage(
                     product.id,
@@ -82,6 +103,10 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
 
                 if (type === "interior") {
                     setInteriorImages((prev) => [...prev, image]);
+                }
+
+                if (type === "closeup") {
+                    setCloseUpImages((prev) => [...prev, image]);
                 }
             } catch (error) {
                 if (retry) {
@@ -102,7 +127,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
         }
     }
 
-    const onDropUploadRetry = async (acceptedFiles: { count: number, image: File }[], type: "exterior" | "interior") => {
+    const onDropUploadRetry = async (acceptedFiles: { count: number, image: File }[], type: UploadType) => {
         if (!product || acceptedFiles.length < 1) {
             return;
         }
@@ -112,7 +137,13 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
         for (let index = 0; index < acceptedFiles.length; index++) {
             const file = acceptedFiles[index];
 
-            const continueCount = type === "exterior" ? exteriorImages.length : interiorImages.length;
+            const continueCount = (() => {
+                switch (type) {
+                  case "exterior": return exteriorImages.length;
+                  case "interior": return interiorImages.length;
+                  case "closeup": return closeUpImages.length;
+                }
+            })()
 
             try {
                 const image = await uploadProductImage(
@@ -133,6 +164,10 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                 if (type === "interior") {
                     setInteriorImages((prev) => [...prev, image]);
                 }
+
+                if (type === "closeup") {
+                    setCloseUpImages((prev) => [...prev, image]);
+                }
             } catch (error) {
                 toastError("Image upload failed");
                 continue;
@@ -151,9 +186,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
 
         setIsLoading(true);
 
-        console.log(active.id, over?.id)
-
-        await swapProductImage(product.id, +active.id, +over!.id)
+        await swapProductImage(product.id, +active.id, +over!.id);
 
         setIsLoading(false);
     }
@@ -166,6 +199,10 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
         setInteriorImages((items) => items.filter((item) => item.id !== id))
     }
 
+    const onRemoveCloseUp = (id: UniqueIdentifier) => {
+        setCloseUpImages((items) => items.filter((item) => item.id !== id))
+    }
+
     const buttonToggleStyle = (toggle: boolean) => {
         return toggle ?
             "bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600" :
@@ -174,19 +211,18 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
 
     return (
         <>
-            <Divider />
             <div className="sm:mx-auto w-11/12">
                 <div className="mt-6">
                     {(exteriorImages.length > 0 || interiorImages.length > 0) && (
                         <Card className="my-2">
                             <div className="flex justify-center gap-2">
                                 {exteriorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle(true)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle))}>
+                                    <button onClick={() => setVeiwToggle(false)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(!veiwToggle))}>
                                         Exterior View
                                     </button>
                                 )}
                                 {interiorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle(false)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(!veiwToggle))}>
+                                    <button onClick={() => setVeiwToggle(true)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle))}>
                                         Interior View
                                     </button>
                                 )}
@@ -291,7 +327,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                             htmlFor="file-upload-2"
                             className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong"
                         >
-                            Interior Image/Video Upload
+                            Interior Image Upload
                         </label>
                         {isLoading && (<Spinner className="my-4" />)}
                         {!isLoading && (
@@ -350,8 +386,75 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                         )}
                     </div>
                 </div>
+
+                <Divider />
+
+                <div className="mt-6">
+                    <div className="col-span-full">
+                        <label
+                            htmlFor="file-upload-2"
+                            className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong"
+                        >
+                            Close Up Image Upload
+                        </label>
+                        {isLoading && (<Spinner className="my-4" />)}
+                        {!isLoading && (
+                            <div
+                                {...getRootPropsCloseup()}
+                                className={cx(
+                                    isDragActiveCloseup
+                                        ? 'border-tremor-brand bg-tremor-brand-faint dark:border-dark-tremor-brand dark:bg-dark-tremor-brand-faint'
+                                        : '',
+                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20 dark:border-dark-tremor-border',
+                                )}
+                            >
+                                <div>
+                                    <DocumentIcon
+                                        className="mx-auto h-12 w-12 text-tremor-content-subtle dark:text-dark-tremor-content"
+                                        aria-hidden={true}
+                                    />
+                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+                                        <p>Drag and drop or</p>
+                                        <label
+                                            htmlFor="file"
+                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4 dark:text-dark-tremor-brand"
+                                        >
+                                            <span>choose file(s)</span>
+                                            <input
+                                                {...getInputPropsCloseup()}
+                                                id="file-upload"
+                                                name="file-upload"
+                                                accept="image/*"
+                                                type="file"
+                                                className="sr-only"
+                                            />
+                                        </label>
+                                        <p className="pl-1">to upload</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content dark:text-dark-tremor-content sm:flex sm:items-center sm:justify-between">
+                            <span>Only image file types are allowed to upload.</span>
+                            <span className="pl-1 sm:pl-0">Max. size per file: 10MB</span>
+                        </p>
+                        {closeUpImages.length > 0 && (
+                            <>
+                                <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                    Current Close Up Image(s)
+                                </h4>
+
+                                <GridContainer
+                                    columns={5}
+                                    children={closeUpImages.map(
+                                        (image) => <MediaItem image={image} id={image.id} onRemove={onRemoveCloseUp} />
+                                    )}
+                                />
+                            </>
+                        )}
+                    </div>
+                </div>
             </div>
-            <Divider />
         </>
     )
 }

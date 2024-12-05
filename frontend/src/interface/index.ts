@@ -24,6 +24,7 @@ export interface IProduct {
     category: ICategory;
     exteriorImages?: IImage[]; 
     interiorImages?: IImage[]; 
+    closeUpImages?: IImage[]; 
     createdAt: Date;
     updatedAt: Date;
 }
@@ -38,6 +39,7 @@ export interface IImage {
     order: number;
     exteriorProductId?: number | null; 
     interiorProductId?: number | null; 
+    closeupProductId?: number | null; 
     createdAt: Date;
     updatedAt: Date;
 }

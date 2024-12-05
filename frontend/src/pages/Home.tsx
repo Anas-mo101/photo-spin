@@ -14,13 +14,11 @@ const Home: React.FC = () => {
   const [tab, setTab] = useState<number>(1);
   const query = useQuery();
 
-  // Sync tab state with URL query
   useEffect(() => {
     const tabQueryValue = query.get("t");
     const tabValue = tabQueryValue ? parseInt(tabQueryValue, 10) : 1;
-
     setTab(tabValue);
-  }, []);
+  }, [query]);
 
   return (
     <TabGroup className="mt-6">

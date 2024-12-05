@@ -14,7 +14,7 @@ const uploadValidation = (req: Request, res: Response, next: NextFunction): void
         throw new AppError("ERR_MISSING_PROPERTIES_1");
     }
 
-    if (["exterior", "interior"].includes(type) == false) {
+    if (["exterior", "interior", "closeup"].includes(type) == false) {
         throw new AppError("ERR_INVALID_UPLOAD_TYPE");
     }
 

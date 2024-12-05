@@ -30,6 +30,7 @@ model Product {
   categoryId     Int
   exteriorImages Image[]       @relation("ExteriorImages")
   interiorImages Image[]       @relation("InteriorImages")
+  closeUpImages  Image[]       @relation("CloseUpImages")
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @default(now()) @updatedAt
   productView    ProductView[]
@@ -54,10 +55,12 @@ model Image {
   width             Int
   height            Int
   order             Int
-  productExterior   Product? @relation("ExteriorImages", fields: [exteriorProductId], references: [id])
+  productExterior   Product? @relation("ExteriorImages", fields: [exteriorProductId], references: [id], onDelete: Cascade)
   exteriorProductId Int?
-  productInterior   Product? @relation("InteriorImages", fields: [interiorProductId], references: [id])
+  productInterior   Product? @relation("InteriorImages", fields: [interiorProductId], references: [id], onDelete: Cascade)
   interiorProductId Int?
+  productCloseup    Product? @relation("CloseUpImages", fields: [closeupProductId], references: [id], onDelete: Cascade)
+  closeupProductId  Int?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @default(now()) @updatedAt
 }

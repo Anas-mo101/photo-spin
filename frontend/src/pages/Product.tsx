@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { useQuery } from "../utils/useQuery";
 import toastError from "../errors/toastError";
-import { Card, Icon, Title } from "@tremor/react";
+import { Card, Divider, Icon, Title } from "@tremor/react";
 import { ICategory, IProduct } from "../interface";
 import { InformationCircleIcon } from "@heroicons/react/20/solid";
 import { SelectTrigger, SelectValue, SelectContent, Select, SelectItem } from "../components/BaseSelect";
@@ -10,6 +10,7 @@ import { getCategories } from "../services/categoryServices";
 import { addProduct, getProduct, updateProduct } from "../services/productServices";
 import { toast } from "react-toastify";
 import MediaManager from "../components/MediaManager";
+import IntegrationGuide from "../components/IntegrationGuide";
 
 const Product: React.FC = () => {
     const query = useQuery();
@@ -205,7 +206,10 @@ const Product: React.FC = () => {
                         </button>
                     </div>
                 </form>
+                <Divider />
                 <MediaManager product={productToEdit} />
+                <Divider />
+                <IntegrationGuide product={productToEdit} />
             </div>
         </Card>
     )
