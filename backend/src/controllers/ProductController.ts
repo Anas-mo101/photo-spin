@@ -11,6 +11,9 @@ import RemoveProductImageService from "../services/ProductServices/RemoveProduct
 import UpdateProductImageService from "../services/ProductServices/UpdateProductImageService";
 import LogProductViewService from "../services/ProductServices/LogProductViewService";
 import SwapProductImageService from "../services/ProductServices/SwapProductImageService";
+import AssignProductVideoService from "../services/ProductServices/AssignProductVideoService";
+import prisma from "../database";
+import ListProductViewsService from "../services/ProductServices/ListProductViewsService";
 
 type IndexQuery = {
     name: string;
@@ -40,7 +43,7 @@ export const store = async (req: Request, res: Response): Promise<Response> => {
     return res.status(200).json(product);
 };
 
-export const view = async (req: Request, res: Response): Promise<Response> => {
+export const storeView = async (req: Request, res: Response): Promise<Response> => {
     const { id } = req.params;
     const { userIdentifier, deviceFingerprint } = req.body;
 
@@ -53,18 +56,46 @@ export const view = async (req: Request, res: Response): Promise<Response> => {
     return res.status(200).json({});
 };
 
+export const listViews = async (
+    req: Request,
+    res: Response
+): Promise<Response> => {
+    const { id } = req.params;
+    const { from, to } = req.query;
+
+    if (!id) {
+        throw new AppError("ERR_MISSING_PROPERTIES");
+    }
+
+    const views = await ListProductViewsService(
+        +id,
+        typeof from === 'string' ? from : undefined,
+        typeof to === 'string' ? to : undefined
+    );
+
+    return res.status(200).json(views);
+};
+
 export const upload = async (req: Request, res: Response) => {
-    const image = req.file as Express.Multer.File;
+    const media = req.file as Express.Multer.File;
 
     const { id } = req.params;
     const { type, order } = req.query;
 
-    // issue with response
+    if (req.context?.isVideo) {
+        const orderValue = order ?? 1
+        await AssignProductVideoService(+id, media, {
+            order: +orderValue
+        });
+
+        return res.status(200).json({ status: "proceessing video" });
+    }
+
     const productImage = await AssignProductImageService({
         id: +id,
         order: +order!,
         type: `${type}`,
-        image
+        image: media
     });
 
     return res.status(200).json(productImage);

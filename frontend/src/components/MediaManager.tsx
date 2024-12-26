@@ -3,37 +3,44 @@ import { IImage, IProduct } from "../interface";
 import { useDropzone } from 'react-dropzone';
 import { useEffect, useState } from "react";
 import { cx } from "../utils";
+import { ShimmerThumbnail } from "react-shimmer-effects";
 import { DocumentIcon, InformationCircleIcon } from "@heroicons/react/20/solid";
+import openSocket from "../services/socketService";
 
 import {
     DragEndEvent,
     UniqueIdentifier,
 } from '@dnd-kit/core';
-import {
+import {    
     rectSwappingStrategy,
     arraySwap,
 } from '@dnd-kit/sortable';
 import { swapProductImage, uploadProductImage } from "../services/productServices";
-import Spinner from "./Spinner";
 import toastError from "../errors/toastError";
 import { Sortable } from "./Sortable";
 import { GridContainer } from "./GridContainer";
 import MediaItem from "./MediaItem";
 import ThreeSixtyView from "./ThreeSixtyView";
 import PanoramaView from "./PanoramaView";
+import { toast } from "react-toastify";
+import CloseUpView from "./CloseUpView";
 
 interface MediaManagerProps {
     product: IProduct | null;
+    reload: Function
 }
 
 type UploadType = "exterior" | "interior" | "closeup";
 
-const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
+const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
     const [exteriorImages, setExteriorImages] = useState<IImage[]>([]);
     const [interiorImages, setInteriorImages] = useState<IImage[]>([]);
     const [closeUpImages, setCloseUpImages] = useState<IImage[]>([]);
-    const [veiwToggle, setVeiwToggle] = useState<boolean>(false);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [veiwToggle, setVeiwToggle] = useState<UploadType>("exterior");
+
+    const [isExteriorLoading, setExteriorIsLoading] = useState<boolean>(false);
+    const [isInteriorLoading, setIsInteriorLoading] = useState<boolean>(false);
+    const [isCloseUpLoading, setCloseUpIsLoading] = useState<boolean>(false);
 
     useEffect(() => {
         setExteriorImages(product?.exteriorImages ?? [])
@@ -70,7 +77,13 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
             return;
         }
 
-        setIsLoading(true);
+        if (type === "exterior") {
+            setExteriorIsLoading(true);
+        } else if (type === "interior") {
+            setIsInteriorLoading(true);
+        } else if (type === "closeup") {
+            setCloseUpIsLoading(true);
+        }
 
         const failed: { count: number, image: File }[] = [];
 
@@ -97,6 +110,11 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                     continue;
                 }
 
+                if( "status" in image ){
+                    toast.info( `Upload Status: ${image.status}` );
+                    continue;
+                }
+
                 if (type === "exterior") {
                     setExteriorImages((prev) => [...prev, image]);
                 }
@@ -120,62 +138,89 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
             }
         }
 
-        setIsLoading(false);
 
         if (failed.length > 0) {
-            onDropUploadRetry(failed, type);
+            for (let index = 0; index < failed.length; index++) {
+                const failedFile = failed[index];
+    
+                const continueCount = (() => {
+                    switch (type) {
+                      case "exterior": return exteriorImages.length;
+                      case "interior": return interiorImages.length;
+                      case "closeup": return closeUpImages.length;
+                    }
+                })()
+    
+                try {
+                    const image = await uploadProductImage(
+                        product.id,
+                        failedFile.image,
+                        continueCount + (failedFile.count + 1),
+                        type
+                    );
+    
+                    if (!image) {
+                        continue;
+                    }
+    
+                    if( "status" in image ){
+                        toast.info( `Upload status: ${image.status}` );
+                        continue;
+                    }
+    
+                    if (type === "exterior") {
+                        setExteriorImages((prev) => [...prev, image]);
+                    }
+    
+                    if (type === "interior") {
+                        setInteriorImages((prev) => [...prev, image]);
+                    }
+    
+                    if (type === "closeup") {
+                        setCloseUpImages((prev) => [...prev, image]);
+                    }
+                } catch (error) {
+                    toastError("Image upload failed");
+                    continue;
+                }
+            }
+    
+        }
+
+        if (type === "exterior") {
+            setExteriorIsLoading(false);
+        } else if (type === "interior") {
+            setIsInteriorLoading(false);
+        } else if (type === "closeup") {
+            setCloseUpIsLoading(false);
         }
     }
 
-    const onDropUploadRetry = async (acceptedFiles: { count: number, image: File }[], type: UploadType) => {
-        if (!product || acceptedFiles.length < 1) {
+    useEffect(() => {
+        if (!product) {
             return;
         }
 
-        setIsLoading(true);
-
-        for (let index = 0; index < acceptedFiles.length; index++) {
-            const file = acceptedFiles[index];
-
-            const continueCount = (() => {
-                switch (type) {
-                  case "exterior": return exteriorImages.length;
-                  case "interior": return interiorImages.length;
-                  case "closeup": return closeUpImages.length;
-                }
-            })()
-
-            try {
-                const image = await uploadProductImage(
-                    product.id,
-                    file.image,
-                    continueCount + (file.count + 1),
-                    type
-                );
-
-                if (!image) {
-                    continue;
-                }
-
-                if (type === "exterior") {
-                    setExteriorImages((prev) => [...prev, image]);
-                }
-
-                if (type === "interior") {
-                    setInteriorImages((prev) => [...prev, image]);
-                }
-
-                if (type === "closeup") {
-                    setCloseUpImages((prev) => [...prev, image]);
-                }
-            } catch (error) {
-                toastError("Image upload failed");
-                continue;
-            }
-        }
-
-        setIsLoading(false);
-    }
+        const socket = openSocket();
+    
+        socket.on("connect", () => socket.emit("product", product?.id));
+    
+        socket.on("product", (data: any) => {
+          if (data.action === "startVideoProcessing") {
+            setExteriorIsLoading(true);
+          }
+    
+          if (data.action === "endVideoProcessing") {
+            reload().then(() => {
+                setExteriorIsLoading(false);
+            });
+          }
+        });
+    
+        return () => {
+          socket.disconnect();
+        };
+    }, [product, reload]);
 
     if (!product) {
         return (<></>)
@@ -184,11 +229,11 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
     const handleDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        setIsLoading(true);
+        setExteriorIsLoading(true);
 
         await swapProductImage(product.id, +active.id, +over!.id);
 
-        setIsLoading(false);
+        setExteriorIsLoading(false);
     }
 
     const onRemoveExterior = (id: UniqueIdentifier) => {
@@ -217,27 +262,32 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                         <Card className="my-2">
                             <div className="flex justify-center gap-2">
                                 {exteriorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle(false)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(!veiwToggle))}>
+                                    <button onClick={() => setVeiwToggle("exterior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "exterior"))}>
                                         Exterior View
                                     </button>
                                 )}
                                 {interiorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle(true)} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle))}>
+                                    <button onClick={() => setVeiwToggle("interior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "interior"))}>
                                         Interior View
+                                    </button>
+                                )}
+                                {closeUpImages.length > 0 && (
+                                    <button onClick={() => setVeiwToggle("closeup")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "closeup"))}>
+                                        Close Up View
                                     </button>
                                 )}
                             </div>
                             <div className="my-6" style={{}}>
-                                {
-                                    veiwToggle ?
-                                    <PanoramaView images={interiorImages} /> :
-                                    <ThreeSixtyView pid={product.id} images={exteriorImages} />
-                                }
+                                {(() => {
+                                    switch (veiwToggle) {
+                                        case "exterior": return ( <ThreeSixtyView pid={product.id} images={exteriorImages} /> );
+                                        case "interior": return ( <PanoramaView images={interiorImages} /> );
+                                        case "closeup": return ( < CloseUpView images={closeUpImages} /> );
+                                    }
+                                })()}
                             </div>
                         </Card>
-
                     )}
-
                     <div className="col-span-full">
                         <label
                             htmlFor="file-upload-2"
@@ -245,8 +295,12 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                         >
                             Exterior Image/Video Upload
                         </label>
-                        {isLoading && (<Spinner className="my-4" />)}
-                        {!isLoading && (
+                        {isExteriorLoading && (
+                            <div className="mt-2">
+                                <ShimmerThumbnail height={250} rounded />
+                            </div>
+                        )}
+                        {!isExteriorLoading && (
                             <div
                                 {...getRootProps()}
                                 className={cx(
@@ -329,8 +383,12 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                         >
                             Interior Image Upload
                         </label>
-                        {isLoading && (<Spinner className="my-4" />)}
-                        {!isLoading && (
+                        {isInteriorLoading && (
+                            <div className="mt-2">
+                                <ShimmerThumbnail height={250} rounded />
+                            </div>
+                        )}
+                        {!isInteriorLoading && (
                             <div
                                 {...getRootPropsInterior()}
                                 className={cx(
@@ -397,8 +455,12 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product }) => {
                         >
                             Close Up Image Upload
                         </label>
-                        {isLoading && (<Spinner className="my-4" />)}
-                        {!isLoading && (
+                        {isCloseUpLoading && (
+                            <div className="mt-2">
+                                <ShimmerThumbnail height={250} rounded />
+                            </div>
+                        )}
+                        {!isCloseUpLoading && (
                             <div
                                 {...getRootPropsCloseup()}
                                 className={cx(

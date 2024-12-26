@@ -17,10 +17,10 @@ const MediaItem = (props: SortableItemProps) => {
     return (
         <div
             key={props.image.id}
-            className="relative h-48 w-40 rounded-tremor-default border border-tremor-border bg-tremor-background p-4 shadow-tremor-input dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:shadow-dark-tremor-input"
+            className="relative h-48 w-auto rounded-tremor-default border border-tremor-border bg-tremor-background p-4 shadow-tremor-input dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:shadow-dark-tremor-input"
         >
             <div className="flex flex-col" {...props.attributes} {...props.listeners}>
-                <span className="flex h-32 w-32 mb-2 shrink-0 items-center justify-center rounded-tremor-small bg-tremor-background-subtle dark:bg-dark-tremor-background-subtle">
+                <span className="flex h-32 w-auto mb-2 shrink-0 items-center justify-center rounded-tremor-small bg-tremor-background-subtle dark:bg-dark-tremor-background-subtle">
                     <ImageWithFallback
                         src={props.image.publicUrl}
                         alt={props.image.name}

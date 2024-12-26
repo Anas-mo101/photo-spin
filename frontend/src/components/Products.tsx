@@ -22,7 +22,7 @@ import { useHistory } from "react-router-dom";
 import { IProduct, ICategory } from "../interface";
 import ConfirmationDialog from "./ConfirmationDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./BaseSelect";
-import { usePrevious } from "../utils/usePrevious";
+import { usePrevious } from "../hooks/usePrevious";
 
 interface ISearchQuery {
     page: number

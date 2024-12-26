@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useMemo } from "react";
+import { useRef, useEffect, useState } from "react";
 import { IImage } from "../interface";
 import { Viewer } from '@photo-sphere-viewer/core';
 import "@photo-sphere-viewer/core/index.css"
@@ -20,7 +20,7 @@ const PanoramaView: React.FC<PanoramaViewProps> = ({ images }) => {
         if (images.length >= 2) {
             setGotNext(true)
         }
-    }, []);
+    }, [images]);
 
     useEffect(() => {
         if (containerRef.current) {
@@ -77,7 +77,7 @@ const PanoramaView: React.FC<PanoramaViewProps> = ({ images }) => {
     return (
         <div className="flex justify-center items-center">
             {
-                gotPrev == true ? (
+                gotPrev === true ? (
                     <Button onClick={() => goBack()} className="bg-white mx-2 w-8 h-8">
                         <Icon icon={ChevronLeftIcon} variant="simple" tooltip="Previous" />
                     </Button>
@@ -88,7 +88,7 @@ const PanoramaView: React.FC<PanoramaViewProps> = ({ images }) => {
             }
             <div style={{ width: "100%", height: "500px" }} ref={containerRef}> </div>
             {
-                gotNext == true ? (
+                gotNext === true ? (
                     <Button onClick={() => goNext()} className="bg-white mx-2 w-8 h-8">
                         <Icon icon={ChevronRightIcon} variant="simple" tooltip="Next" />
                     </Button>

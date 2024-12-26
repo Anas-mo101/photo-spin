@@ -67,3 +67,8 @@ export interface SortableItemProps {
     listeners?: SyntheticListenerMap | undefined;
     newIndex?: number;
 }
+
+export interface IViews {
+    date: string;
+    viewers: number;
+}

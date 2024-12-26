@@ -1,5 +1,5 @@
 import toastError from "../errors/toastError";
-import { Paginated, IProduct, IImage } from "../interface";
+import { Paginated, IProduct, IImage, IViews } from "../interface";
 import api from "./apiServices";
 
 const productUrl = "/api/product";
@@ -51,7 +51,7 @@ export const uploadProductImage = async (
   image: File,
   order: number,
   type: string
-): Promise<IImage | null> => {
+): Promise<IImage | { status: string } | null> => {
   try {
     const data = new FormData();
     data.append("image", image);
@@ -124,6 +124,22 @@ export const swapProductImage = async (pid: number, iid: number, to: number) => 
       to 
     });
     return res.data;
+  } catch (error) {
+    toastError(error);
+    return null;
+  }
+};
+
+
+export const listProductViews = async (pid: number, from?: string, to?: string) => {
+  try {
+    const res = await api.get(`${productUrl}/${pid}/view`, {
+      params: {
+        from,
+        to
+      }
+    });
+    return res.data as IViews[];
   } catch (error) {
     toastError(error);
     return null;

@@ -7,7 +7,7 @@ import {
 import Admins from "../components/Admins";
 import Products from "../components/Products";
 import Categories from "../components/Categories";
-import { useQuery } from "../utils/useQuery";
+import { useQuery } from "../hooks/useQuery";
 import { TabNavigation, TabNavigationLink } from "../components/BaseTabs";
 
 const Home: React.FC = () => {

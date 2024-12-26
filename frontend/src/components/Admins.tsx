@@ -26,7 +26,7 @@ import { useHistory } from "react-router-dom";
 import { useAuthContext } from "../context/AuthContext";
 import { DashboardAdmin } from "../interface";
 import ConfirmationDialog from "./ConfirmationDialog";
-import { usePrevious } from "../utils/usePrevious";
+import { usePrevious } from "../hooks/usePrevious";
 
 interface ISearchQuery {
     page: number

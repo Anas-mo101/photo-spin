@@ -13,7 +13,7 @@ import { addUser, getUser, updateUser } from "../services/userServices";
 import { toast } from "react-toastify";
 import toastError from "../errors/toastError";
 import { DashboardAdmin } from "../interface";
-import { useQuery } from "../utils/useQuery";
+import { useQuery } from "../hooks/useQuery";
 
 const Admin: React.FC = () => {
   const query = useQuery();

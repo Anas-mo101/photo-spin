@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
-import { useQuery } from "../utils/useQuery";
+import { useQuery } from "../hooks/useQuery";
 import toastError from "../errors/toastError";
 import { Card, Divider, Icon, Title } from "@tremor/react";
 import { ICategory, IProduct } from "../interface";
@@ -11,6 +11,7 @@ import { addProduct, getProduct, updateProduct } from "../services/productServic
 import { toast } from "react-toastify";
 import MediaManager from "../components/MediaManager";
 import IntegrationGuide from "../components/IntegrationGuide";
+import { Chart } from "../components/Chart";
 
 const Product: React.FC = () => {
     const query = useQuery();
@@ -50,7 +51,7 @@ const Product: React.FC = () => {
         }
 
         init();
-    }, [query])
+    }, [query]);
 
 
     useEffect(() => {
@@ -62,6 +63,19 @@ const Product: React.FC = () => {
 
         fetchData();
     }, [categoryPage])
+
+    const reload = async () => {
+        if (productToEdit?.id) {
+            const product = await getProduct(+productToEdit?.id);
+            setProductToEdit(product);
+
+            if (product) {
+                setName(product.name);
+                setDesc(product.desc);
+                setCategoryId(product.categoryId)
+            }
+        }
+    }
 
     const add = async () => {
         setIsLoading(true);
@@ -207,9 +221,11 @@ const Product: React.FC = () => {
                     </div>
                 </form>
                 <Divider />
-                <MediaManager product={productToEdit} />
+                <MediaManager product={productToEdit} reload={reload} />
                 <Divider />
                 <IntegrationGuide product={productToEdit} />
+                <Divider />
+                <Chart product={productToEdit} />
             </div>
         </Card>
     )

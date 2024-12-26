@@ -19,7 +19,13 @@ productRoutes.delete("/product/:id", isAuth, ProductController.remove);
 
 productRoutes.post(
     "/product/:id/view",
-    ProductController.view
+    ProductController.storeView
+);
+
+productRoutes.get(
+    "/product/:id/view",
+    isAuth,
+    ProductController.listViews
 );
 
 productRoutes.post(

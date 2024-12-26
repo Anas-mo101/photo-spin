@@ -12,6 +12,9 @@ import { logger } from "./utils/logger";
 import dotenv from "dotenv";
 import path from "path";
 
+import ffmpegPath from "@ffmpeg-installer/ffmpeg";
+import ffmpeg from "fluent-ffmpeg";
+
 dotenv.config({path: process.env.NODE_ENV === "test" ? ".env.test" : ".env"});
 
 const app = express();
@@ -28,6 +31,8 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 app.use(routes);
+
+ffmpeg.setFfmpegPath(ffmpegPath.path);
 
 app.use(express.static(path.join(__dirname , "public")));
 app.use("/public", express.static(uploadConfig.directory));

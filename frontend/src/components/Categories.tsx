@@ -20,7 +20,7 @@ import { getCategories, deleteCategory } from "../services/categoryServices";
 import { useHistory } from "react-router-dom";
 import { ICategory } from "../interface";
 import ConfirmationDialog from "./ConfirmationDialog";
-import { usePrevious } from "../utils/usePrevious";
+import { usePrevious } from "../hooks/usePrevious";
 
 interface ISearchQuery {
     page: number

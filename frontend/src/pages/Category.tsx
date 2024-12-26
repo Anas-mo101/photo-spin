@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useHistory } from "react-router-dom";
-import { useQuery } from "../utils/useQuery";
+import { useQuery } from "../hooks/useQuery";
 import toastError from "../errors/toastError";
 import { Card, Icon, Title } from "@tremor/react";
 import { InformationCircleIcon } from "@heroicons/react/20/solid";
