@@ -11,26 +11,36 @@ Now it will be necessary to configure the .env using its information, the variab
 
 ```bash
 # MYSQL
-MYSQL_ENGINE=                           # default: mariadb
-MYSQL_VERSION=                          # default: 10.6
-MYSQL_ROOT_PASSWORD=strongpassword      # change it please
-MYSQL_DATABASE=whaticket
-MYSQL_PORT=3306                         # default: 3306; Use this port to expose mysql server
-TZ=America/Fortaleza                    # default: America/Fortaleza; Timezone for mysql
+MYSQL_ENGINE=mysql
+DB_HOST=localhost
+DB_USER=dbuser
+MYSQL_DATABASE=tanyajespin
+MYSQL_PORT=3306
+TZ=Malaysia/Asia
 
 # BACKEND
-BACKEND_PORT=                           # default: 8080; but access by host not use this port
 BACKEND_SERVER_NAME=api.mydomain.com
 BACKEND_URL=https://api.mydomain.com
 PROXY_PORT=443
-JWT_SECRET=3123123213123                # change it please
-JWT_REFRESH_SECRET=75756756756          # change it please
+
+NODE_ENV=DEVELOPMENT
+FRONTEND_URL=http://localhost:3000
+PORT=8080
+BACKEND_PORT=8080
+DATABASE_URL=mysql://dbuser:038Jj14tO@mysql:3306/tanyajespin
+DB_HOST=localhost
+DB_PASS=038Jj14tO
+DB_NAME=tanyajespin
+JWT_SECRET=harrypotterisgay
+JWT_REFRESH_SECRET=harrypotterisnotgay 
 
 # FRONTEND
-FRONTEND_PORT=80                        # default: 3000; Use port 80 to expose in production
-FRONTEND_SSL_PORT=443                   # default: 3001; Use port 443 to expose in production
+FRONTEND_PORT=80
+FRONTEND_SSL_PORT=443
 FRONTEND_SERVER_NAME=myapp.mydomain.com
 FRONTEND_URL=https://myapp.mydomain.com
+
+REACT_APP_BACKEND_URL="http://localhost:8080"
 ```
 
 start using the following command:
