@@ -1,11 +1,14 @@
-FROM node:14-alpine as build-deps
+FROM node:18 as build-deps
+
 WORKDIR /usr/src/app
 COPY package*.json ./
 RUN npm install
 COPY .env* ./
+COPY tsconfig*.json ./
+COPY tailwind.config.js ./
 COPY src/ ./src/
 COPY public/ ./public/
-RUN npm run build
+RUN npm run build --no-cache
 
 FROM nginx:alpine
 RUN apk add --no-cache jq openssl

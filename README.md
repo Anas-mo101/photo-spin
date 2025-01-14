@@ -1,6 +1,12 @@
 
 ### Run using docker and docker-compose
 
+To run seed
+
+```bash
+docker compose exec backend npx prisma db seed
+```
+
 To run SPIN using docker you must perform the following steps:
 
 ```bash
@@ -25,8 +31,8 @@ PROXY_PORT=443
 
 NODE_ENV=DEVELOPMENT
 FRONTEND_URL=http://localhost:3000
-PORT=8080
-BACKEND_PORT=8080
+PORT=3000
+BACKEND_PORT=3000
 DATABASE_URL=mysql://dbuser:038Jj14tO@mysql:3306/tanyajespin
 DB_HOST=localhost
 DB_PASS=038Jj14tO
@@ -40,7 +46,7 @@ FRONTEND_SSL_PORT=443
 FRONTEND_SERVER_NAME=myapp.mydomain.com
 FRONTEND_URL=https://myapp.mydomain.com
 
-REACT_APP_BACKEND_URL="http://localhost:8080"
+REACT_APP_BACKEND_URL="http://localhost:3000"
 ```
 
 start using the following command:
