@@ -1,5 +1,5 @@
 networks:
-  tyjespin:
+  photospin:
 
 services:
   backend:
@@ -25,7 +25,7 @@ services:
     volumes:
       - ./backend/public/:/usr/src/app/public/
     networks:
-      - tyjespin
+      - photospin
 
   frontend:
     ports:
@@ -44,7 +44,7 @@ services:
       - ./ssl/certs/:/etc/nginx/ssl/
       - ./ssl/www/:/var/www/letsencrypt/
     networks:
-      - tyjespin
+      - photospin
 
   mysql:
     image: ${MYSQL_ENGINE}:${MYSQL_VERSION}
@@ -59,4 +59,4 @@ services:
       - ${MYSQL_PORT}:3306
     restart: always
     networks:
-      - tyjespin
+      - photospin

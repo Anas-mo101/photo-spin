@@ -1,6 +1,6 @@
 import ffmpeg from 'fluent-ffmpeg';
 import AssignProductImageService from "./AssignProductImageService";
-import { unlinkSync, statSync, existsSync, mkdirSync } from "fs";
+import { promises as fsPromises } from "fs";
 import path from "path";
 import { Readable } from 'stream';
 import { getIO } from '../../utils/socket';
@@ -25,8 +25,10 @@ const AssignProductVideoService = async (id: number, video: Express.Multer.File,
 
     const { publicFolder, filePath } = genOutPath(id, "%d");
 
-    if (!existsSync(publicFolder)) {
-        mkdirSync(publicFolder, { recursive: true });
+    try {
+        await fsPromises.access(publicFolder);
+    } catch (error) {
+        await fsPromises.mkdir(publicFolder, { recursive: true });
     }
 
     let currentProgressFrame = 0;
@@ -61,43 +63,50 @@ const AssignProductVideoService = async (id: number, video: Express.Multer.File,
                 progress: proceess.frames
             });
         })
-        .on('end', (out, stderr) => {
+        .on('end', async (out, stderr) => {
             console.log('Finished processing', out, stderr);
-            endProgress(id, frames, video.path);
+            await endProgress(id, frames, video.path);
         })
-        .on('error', (err, stdout, stderr) => {
+        .on('error', async (err, stdout, stderr) => {
             console.error('Error:', err.message);
             console.error('FFmpeg stderr:', stderr);
 
-            if (!statSync(video.path)) {
-                return;
+            try {
+                await fsPromises.access(video.path);
+                await fsPromises.unlink(video.path);
+            } catch (error) {
+                // ignore
             }
-
-            unlinkSync(video.path);
         }).run();
 }
 
 async function endProgress(id: number, frames: number[], path: string) {
-    const failed: number[] = [];
+    const io = getIO();
 
-    for (let i = 0; i < frames.length; i++) {
-        const frameCount = frames[i];
-
+    for (const frameCount of frames) {
         try {
             const { fileName, publicFolder, filePath } = genOutPath(id, frameCount);
+
+            try {
+                await fsPromises.access(filePath);
+            } catch (error) {
+                throw new Error(`File not found: ${filePath}`);
+            }
+
+            const stats = await fsPromises.stat(filePath);
 
             const frame: Express.Multer.File = {
                 fieldname: "file",
                 originalname: fileName,
                 encoding: "utf8",
-                mimetype: "jpg",
-                size: 0,
+                mimetype: "image/jpeg",
+                size: stats.size,
                 destination: publicFolder,
                 filename: fileName,
                 path: filePath,
                 stream: new Readable(),
                 buffer: Buffer.from("")
-            }
+            };
 
             await AssignProductImageService({
                 id: +id,
@@ -106,21 +115,21 @@ async function endProgress(id: number, frames: number[], path: string) {
                 image: frame
             });
         } catch (error: any) {
-            const errorMessage = error?.message ?? `${error}`;
-            if (errorMessage.includes("no such file or directory") && !failed.includes(frameCount)) {
-                frames.push(frameCount);
-                failed.push(frameCount);
-            }
+            console.error(`Failed to process frame ${frameCount}:`, error.message);
+            io.emit("product", {
+                action: "videoProcessingError",
+                message: `Failed to process frame ${frameCount}`
+            });
         }
     }
 
-    if (!statSync(path)) {
-        return;
+    try {
+        await fsPromises.access(path);
+        await fsPromises.unlink(path);
+    } catch (error) {
+        // ignore
     }
 
-    unlinkSync(path);
-
-    const io = getIO();
     io.emit("product", {
         action: "endVideoProcessing"
     });

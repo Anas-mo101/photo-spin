@@ -51,24 +51,19 @@ export const uploadProductImage = async (
   image: File,
   order: number,
   type: string
-): Promise<IImage | { status: string } | null> => {
-  try {
-    const data = new FormData();
-    data.append("image", image);
-    const res = await api.post(`${productUrl}/${id}/image`, data, {
-      headers: {
-        "Content-Type": "multipart/form-data"
-      },
-      params: {
-        order,
-        type
-      }
-    });
-    return res.data;
-  } catch (error) {
-    toastError(error);
-    return null;
-  }
+): Promise<IImage | { status: string }> => {
+  const data = new FormData();
+  data.append("image", image);
+  const res = await api.post(`${productUrl}/${id}/image`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data"
+    },
+    params: {
+      order,
+      type
+    }
+  });
+  return res.data;
 };
 
 
