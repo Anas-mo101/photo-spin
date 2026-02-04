@@ -14,15 +14,30 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   className
 }) => {
   const [hasError, setHasError] = useState(false);
+  const [source, setSource] = useState(src);
+
+  const attemptFixError = (src: string) => {
+    if (src.includes(":") && src.startsWith("http")) {
+      try {
+        const url = new URL(src);
+        if (url.port) {
+          setSource(url.protocol + "//" + url.hostname + url.pathname + url.search + url.hash);
+        }
+      } catch (error) {
+        setHasError(true)
+      }
+    }
+    setHasError(true)
+  };
 
   return (
     <>
       {!hasError ? (
         <img
-          src={src}
+          src={source}
           alt={alt}
           className={className}
-          onError={() => setHasError(true)} // Trigger fallback on error
+          onError={() => attemptFixError(src)} // Trigger fallback on error
         />
       ) : (
         fallback

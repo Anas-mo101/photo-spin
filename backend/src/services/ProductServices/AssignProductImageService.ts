@@ -13,16 +13,14 @@ interface ProductImageAssignaion {
     image: Express.Multer.File
 }
 
-const isPortEmpty = (): boolean => {
-    return process.env.BACKEND_PORT !== "" &&
-        process.env.BACKEND_PORT !== null &&
-        process.env.BACKEND_PORT !== undefined;
+const isPortRequired = (): boolean => {
+    return process.env.NODE_ENV === "production" ? false : true;
 }
 
 const AssignProductImageService = async (data: ProductImageAssignaion): Promise<Image> => {
     const { id, type, image, order } = data;
 
-    const serverPORT = isPortEmpty() ? `:${process.env.BACKEND_PORT}` : ``;
+    const serverPORT = isPortRequired() ? `:${process.env.BACKEND_PORT}` : ``;
 
     const serverURL = process.env.BACKEND_URL + serverPORT;
     const publicURL = serverURL + `/public/${id}/${type}/` + image.filename;

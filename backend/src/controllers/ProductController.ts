@@ -14,6 +14,7 @@ import SwapProductImageService from "../services/ProductServices/SwapProductImag
 import AssignProductVideoService from "../services/ProductServices/AssignProductVideoService";
 import prisma from "../database";
 import ListProductViewsService from "../services/ProductServices/ListProductViewsService";
+import path from "path";
 
 type IndexQuery = {
     name: string;
@@ -120,6 +121,18 @@ export const show = async (req: Request, res: Response): Promise<Response> => {
     const product = await ShowProductService(+id);
 
     return res.status(200).json(product);
+};
+
+export const embed = async (req: Request, res: Response): Promise<void> => {
+    const { id } = req.params;
+
+    if (!id) {
+        throw new AppError("ERR_MISSING_PROPERTIES");
+    }
+
+    const viewPath = path.join(__dirname, '..', 'public', '/view.html');
+
+   return res.status(200).sendFile(viewPath);
 };
 
 export const update = async (

@@ -17,6 +17,11 @@ productRoutes.put("/product/:id", isAuth, ProductController.update);
 productRoutes.get("/product/:id", ProductController.show);
 productRoutes.delete("/product/:id", isAuth, ProductController.remove);
 
+productRoutes.get(
+    "/product/:id/embed",
+    ProductController.embed
+);
+
 productRoutes.post(
     "/product/:id/view",
     ProductController.storeView

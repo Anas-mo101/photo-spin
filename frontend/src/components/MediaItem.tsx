@@ -17,16 +17,16 @@ const MediaItem = (props: SortableItemProps) => {
     return (
         <div
             key={props.image.id}
-            className="relative h-48 w-auto rounded-tremor-default border border-tremor-border bg-tremor-background p-4 shadow-tremor-input dark:border-dark-tremor-border dark:bg-dark-tremor-background dark:shadow-dark-tremor-input"
+            className="relative h-48 w-auto rounded-tremor-default border border-tremor-border bg-tremor-background p-4 shadow-tremor-input"
         >
             <div className="flex flex-col" {...props.attributes} {...props.listeners}>
-                <span className="flex h-32 w-auto mb-2 shrink-0 items-center justify-center rounded-tremor-small bg-tremor-background-subtle dark:bg-dark-tremor-background-subtle">
+                <span className="flex h-32 w-auto mb-2 shrink-0 items-center justify-center rounded-tremor-small bg-tremor-background-subtle">
                     <ImageWithFallback
                         src={props.image.publicUrl}
                         alt={props.image.name}
                         fallback={
                             <DocumentIcon
-                                className="size-5 text-tremor-content-emphasis dark:text-dark-tremor-content-emphasis"
+                                className="size-5 text-tremor-content-emphasis  -emphasis"
                                 aria-hidden={true}
                             />
                         }
@@ -35,12 +35,12 @@ const MediaItem = (props: SortableItemProps) => {
                 </span>
                 <div>
                     { props.newIndex != null && (
-                        <p className="text-tremor-label font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                        <p className="text-tremor-label font-medium text-tremor-content-strong  -strong">
                             Order: {(props.newIndex + 1)}
                         </p>
                     ) }
 
-                    <p className="mt-0.5 text-tremor-label text-tremor-content dark:text-dark-tremor-content">
+                    <p className="mt-0.5 text-tremor-label text-tremor-content  ">
                         {props.image.width} x {props.image.height}
                     </p>
                 </div>
@@ -56,7 +56,7 @@ const MediaItem = (props: SortableItemProps) => {
                     trigger={
                         <button
                             type="button"
-                            className="rounded-tremor-small p-2 text-tremor-content-subtle hover:text-tremor-content dark:text-dark-tremor-content-subtle hover:dark:text-tremor-content"
+                            className="rounded-tremor-small p-2 text-tremor-content-subtle hover:text-tremor-content"
                             aria-label="Remove file"
                         >
                             <TrashIcon className="size-5 shrink-0" aria-hidden={true} />

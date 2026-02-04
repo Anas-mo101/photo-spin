@@ -132,7 +132,7 @@ const Category: React.FC = () => {
                         />
                     </div>
                     <div className="mt-6 w-1/2">
-                        <button disabled={isLoading} className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button disabled={isLoading} className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             {isLoading ? "Hold on..." : isAdd ? "Add New Category" : "Edit Category"}
                         </button>
                     </div>

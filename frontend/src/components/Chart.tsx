@@ -84,22 +84,22 @@ export const Chart: React.FC<ChartProps> = ({ product }) => {
     return (
         <div className="sm:mx-auto mb-4 w-11/12">
             <div className="mt-6">
-                <div className="flex justify-between items-center">
-                    <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                <div className="flex justify-between items-center mb-4">
+                    <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong  -strong">
                         Analytics
                     </h4>
 
                     <div className="flex w-1/2 justify-between items-center">
-                        <button onClick={() => setOneMonth()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button onClick={() => setOneMonth()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             1 Month
                         </button>
-                        <button onClick={() => setSixMonth()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button onClick={() => setSixMonth()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             6 Months
                         </button>
-                        <button onClick={() => setYear()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button onClick={() => setYear()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             1 Year
                         </button>
-                        <button onClick={() => setAll()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button onClick={() => setAll()} className="px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             All
                         </button>
                     </div>

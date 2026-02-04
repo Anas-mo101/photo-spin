@@ -21,6 +21,8 @@ RUN npx prisma generate
 COPY . .
 RUN npm run build
 
+COPY src/public/view.html dist/public/view.html
+
 ENV NODE_ENV=production
 ENV PORT=3000
 

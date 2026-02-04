@@ -260,19 +260,19 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                 <div className="mt-6">
                     {(exteriorImages.length > 0 || interiorImages.length > 0) && (
                         <Card className="my-2">
-                            <div className="flex justify-center gap-2">
+                            <div className="flex justify-center gap-4">
                                 {exteriorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle("exterior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "exterior"))}>
+                                    <button onClick={() => setVeiwToggle("exterior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform outline outline-offset-2 outline-gray-700", buttonToggleStyle(veiwToggle === "exterior"))}>
                                         Exterior View
                                     </button>
                                 )}
                                 {interiorImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle("interior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "interior"))}>
+                                    <button onClick={() => setVeiwToggle("interior")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform outline outline-offset-2 outline-gray-700", buttonToggleStyle(veiwToggle === "interior"))}>
                                         Interior View
                                     </button>
                                 )}
                                 {closeUpImages.length > 0 && (
-                                    <button onClick={() => setVeiwToggle("closeup")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform", buttonToggleStyle(veiwToggle === "closeup"))}>
+                                    <button onClick={() => setVeiwToggle("closeup")} className={cx("w-1/4 px-4 py-2 tracking-wide text-white transition-colors duration-200 transform outline outline-offset-2 outline-gray-700", buttonToggleStyle(veiwToggle === "closeup"))}>
                                         Close Up View
                                     </button>
                                 )}
@@ -291,7 +291,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                     <div className="col-span-full">
                         <label
                             htmlFor="file-upload-2"
-                            className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong"
+                            className="text-tremor-default font-medium text-tremor-content-strong  -strong"
                         >
                             Exterior Image/Video Upload
                         </label>
@@ -305,21 +305,21 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 {...getRootProps()}
                                 className={cx(
                                     isDragActive
-                                        ? 'border-tremor-brand bg-tremor-brand-faint dark:border-dark-tremor-brand dark:bg-dark-tremor-brand-faint'
+                                        ? 'border-tremor-brand bg-tremor-brand-faint'
                                         : '',
-                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20 dark:border-dark-tremor-border',
+                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20  ',
                                 )}
                             >
                                 <div>
                                     <DocumentIcon
-                                        className="mx-auto h-12 w-12 text-tremor-content-subtle dark:text-dark-tremor-content"
+                                        className="mx-auto h-12 w-12 text-tremor-content-subtle  "
                                         aria-hidden={true}
                                     />
-                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content  ">
                                         <p>Drag and drop or</p>
                                         <label
                                             htmlFor="file"
-                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4 dark:text-dark-tremor-brand"
+                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4"
                                         >
                                             <span>choose file(s)</span>
                                             <input
@@ -336,14 +336,14 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 </div>
                             </div>
                         )}
-                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content dark:text-dark-tremor-content sm:flex sm:items-center sm:justify-between">
+                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content   sm:flex sm:items-center sm:justify-between">
                             <span>Only image and video file types are allowed to upload.</span>
-                            <span className="pl-1 sm:pl-0">Max. size per file: 10MB</span>
+                            <span className="pl-1 sm:pl-0">Max. size per file: 50MB</span>
                         </p>
                         {exteriorImages.length > 0 && (
                             <>
                                 <div className="flex items-center mt-6 mb-2">
-                                    <h4 className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                    <h4 className="text-tremor-default font-medium text-tremor-content-strong  -strong">
                                         Current Exterior Image(s)
                                     </h4>
                                     <Icon icon={InformationCircleIcon} variant="simple" tooltip={"Drag images to order"} />
@@ -379,7 +379,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                     <div className="col-span-full">
                         <label
                             htmlFor="file-upload-2"
-                            className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong"
+                            className="text-tremor-default font-medium text-tremor-content-strong  -strong"
                         >
                             Interior Image Upload
                         </label>
@@ -393,21 +393,21 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 {...getRootPropsInterior()}
                                 className={cx(
                                     isDragActiveInterior
-                                        ? 'border-tremor-brand bg-tremor-brand-faint dark:border-dark-tremor-brand dark:bg-dark-tremor-brand-faint'
+                                        ? 'border-tremor-brand bg-tremor-brand-faint'
                                         : '',
-                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20 dark:border-dark-tremor-border',
+                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20  ',
                                 )}
                             >
                                 <div>
                                     <DocumentIcon
-                                        className="mx-auto h-12 w-12 text-tremor-content-subtle dark:text-dark-tremor-content"
+                                        className="mx-auto h-12 w-12 text-tremor-content-subtle  "
                                         aria-hidden={true}
                                     />
-                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content  ">
                                         <p>Drag and drop or</p>
                                         <label
                                             htmlFor="file"
-                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4 dark:text-dark-tremor-brand"
+                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4"
                                         >
                                             <span>choose file(s)</span>
                                             <input
@@ -424,13 +424,13 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 </div>
                             </div>
                         )}
-                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content dark:text-dark-tremor-content sm:flex sm:items-center sm:justify-between">
+                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content   sm:flex sm:items-center sm:justify-between">
                             <span>Only image file types are allowed to upload.</span>
-                            <span className="pl-1 sm:pl-0">Max. size per file: 10MB</span>
+                            <span className="pl-1 sm:pl-0">Max. size per file: 50MB</span>
                         </p>
                         {interiorImages.length > 0 && (
                             <>
-                                <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong  -strong">
                                     Current Interior Image(s)
                                 </h4>
 
@@ -451,7 +451,7 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                     <div className="col-span-full">
                         <label
                             htmlFor="file-upload-2"
-                            className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong"
+                            className="text-tremor-default font-medium text-tremor-content-strong  -strong"
                         >
                             Close Up Image Upload
                         </label>
@@ -465,21 +465,21 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 {...getRootPropsCloseup()}
                                 className={cx(
                                     isDragActiveCloseup
-                                        ? 'border-tremor-brand bg-tremor-brand-faint dark:border-dark-tremor-brand dark:bg-dark-tremor-brand-faint'
+                                        ? 'border-tremor-brand bg-tremor-brand-faint'
                                         : '',
-                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20 dark:border-dark-tremor-border',
+                                    'mt-2 flex justify-center rounded-tremor-default border border-dashed border-gray-300 px-6 py-20  ',
                                 )}
                             >
                                 <div>
                                     <DocumentIcon
-                                        className="mx-auto h-12 w-12 text-tremor-content-subtle dark:text-dark-tremor-content"
+                                        className="mx-auto h-12 w-12 text-tremor-content-subtle  "
                                         aria-hidden={true}
                                     />
-                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content dark:text-dark-tremor-content">
+                                    <div className="mt-4 flex text-tremor-default leading-6 text-tremor-content  ">
                                         <p>Drag and drop or</p>
                                         <label
                                             htmlFor="file"
-                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4 dark:text-dark-tremor-brand"
+                                            className="relative cursor-pointer rounded-tremor-small pl-1 font-medium text-tremor-brand hover:underline hover:underline-offset-4"
                                         >
                                             <span>choose file(s)</span>
                                             <input
@@ -496,13 +496,13 @@ const MediaManager: React.FC<MediaManagerProps> = ({ product, reload }) => {
                                 </div>
                             </div>
                         )}
-                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content dark:text-dark-tremor-content sm:flex sm:items-center sm:justify-between">
+                        <p className="mt-2 text-tremor-label leading-5 text-tremor-content   sm:flex sm:items-center sm:justify-between">
                             <span>Only image file types are allowed to upload.</span>
-                            <span className="pl-1 sm:pl-0">Max. size per file: 10MB</span>
+                            <span className="pl-1 sm:pl-0">Max. size per file: 50MB</span>
                         </p>
                         {closeUpImages.length > 0 && (
                             <>
-                                <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                                <h4 className="mt-6 mb-2 text-tremor-default font-medium text-tremor-content-strong  -strong">
                                     Current Close Up Image(s)
                                 </h4>
 

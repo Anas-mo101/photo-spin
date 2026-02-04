@@ -1,5 +1,5 @@
-import { Card, Flex, Icon, TabPanel, Title, Divider } from "@tremor/react"
-import { useContext, useEffect, useState } from "react";
+import { Card, Icon, Title, Divider } from "@tremor/react"
+import { useEffect, useState } from "react";
 import { useAuthContext } from "../context/AuthContext";
 import { updateUser } from "../services/userServices";
 import toastError from "../errors/toastError";
@@ -32,7 +32,7 @@ const Profile: React.FC = () => {
 
             let toUpdate: any = { email, name }
 
-            if (password != "") {
+            if (password !== "") {
                 if (password.length < 6) {
                     setPassword("");
                     throw "Password should be at least 6 characters long";
@@ -103,6 +103,7 @@ const Profile: React.FC = () => {
                         <input
                             onChange={({ target }) => setPassword(target.value)}
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Enter New Password"
                             className="block w-full px-4 py-2 mt-2 text-blue-700 bg-white border border-slate-800 rounded-md focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                         />
@@ -114,12 +115,13 @@ const Profile: React.FC = () => {
                         <input
                             onChange={({ target }) => setRePassword(target.value)}
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Re-enter New Password"
                             className="block w-full px-4 py-2 mt-2 text-blue-700 bg-white border border-slate-800 rounded-md focus:border-blue-400 focus:ring-blue-300 focus:outline-none focus:ring focus:ring-opacity-40"
                         />
                     </div>
                     <div className="mt-6 w-1/2">
-                        <button disabled={isLoading} className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-blue-700 rounded-md hover:bg-blue-600 focus:outline-none focus:bg-blue-600">
+                        <button disabled={isLoading} className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-gray-700 rounded-md hover:bg-gray-600 focus:outline-none focus:bg-gray-600 outline outline-offset-2 outline-gray-700">
                             {isLoading ? "Hold on..." : "Update"}
                         </button>
                     </div>

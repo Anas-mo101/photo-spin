@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeftStartOnRectangleIcon, UserIcon } from "@heroicons/react/20/solid";
+import { ArrowLeftStartOnRectangleIcon, UserIcon, ArrowLeftIcon, HomeIcon } from "@heroicons/react/20/solid";
 
 import {
     Title,
@@ -7,11 +7,7 @@ import {
     Icon,
     Button
 } from "@tremor/react";
-import Spinner from "../components/Spinner";
-import Admins from "../components/Admins";
-import useAuth from "../hooks/useAuth";
 import { useAuthContext } from "../context/AuthContext";
-import Profile from "../pages/Profile";
 import { useHistory } from "react-router-dom";
 
 const Header: React.FC = () => {
@@ -20,11 +16,20 @@ const Header: React.FC = () => {
 
     return (
         <div className="flex justify-between">
+            <div className="flex gap-2 items-center">
+                <Button onClick={() => history.goBack()} className="bg-white mx-2 w-8 h-8">
+                    <Icon icon={ArrowLeftIcon} variant="simple" tooltip="Go Back" />
+                </Button>
+                <Button onClick={() => history.push("/")} className="bg-white mx-2 w-8 h-8">
+                    <Icon icon={HomeIcon} variant="simple" tooltip="Home" />
+                </Button>
+
+            </div>
+
             <div>
                 <Title>Dashboard</Title>
                 <Text>Welcome, {user?.name} </Text>
             </div>
-
 
             <div>
                 <Button onClick={() => history.push("/profile")} className="bg-white mx-2 w-8 h-8">
